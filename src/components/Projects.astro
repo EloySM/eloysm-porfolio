@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import shot from "../assets/photos/spency.webp";
 import SpencyDemo from "./SpencyDemo.astro";
+import ProjectMock from "./ProjectMock.astro";
 import { LINKS, type T, type Locale } from "../i18n/ui";
 
 const { t, lang } = Astro.props as { t: T; lang: Locale };
@@ -71,6 +72,43 @@ const site = t.work.site;
       <SpencyDemo t={t} lang={lang} />
     </div>
   </article>
+
+  <div class="next" aria-labelledby="next-title">
+    <div class="next__head">
+      <h3 id="next-title" class="next__title" data-reveal>{t.work.nextTitle}</h3>
+      <p class="next__intro" data-reveal style="--i:1">{t.work.nextIntro}</p>
+    </div>
+
+    {
+      t.work.next.map((p, i) => (
+        <article class:list={["idea", i % 2 === 1 && "idea--flip"]} aria-labelledby={`idea-${p.id}`}>
+          <div class="idea__pic" data-reveal>
+            <ProjectMock id={p.id} lang={lang} />
+            <p class="idea__cap">{t.work.concept}</p>
+          </div>
+          <div class="idea__info">
+            <p class="idea__status" data-reveal style="--i:1">
+              <span class="pulse" aria-hidden="true" />
+              {t.work.status}
+            </p>
+            <h4 id={`idea-${p.id}`} class="idea__name" data-reveal style="--i:2">{p.name}</h4>
+            <p class="kind" data-reveal style="--i:3">{p.kind}</p>
+            <p class="idea__desc" data-reveal style="--i:4">{p.desc}</p>
+            <dl class="meta" data-reveal style="--i:5">
+              <div>
+                <dt>{t.work.learnLabel}</dt>
+                <dd>{p.learn}</dd>
+              </div>
+              <div>
+                <dt>{s.stackLabel}</dt>
+                <dd>{p.stack.join(", ")}</dd>
+              </div>
+            </dl>
+          </div>
+        </article>
+      ))
+    }
+  </div>
 
   <article class="site" aria-labelledby="site-title">
     <h3 id="site-title" class="site__name" data-reveal>{site.name}</h3>
@@ -252,7 +290,102 @@ const site = t.work.site;
     font-size: 1rem;
   }
 
+
+  .next {
+    margin-top: clamp(6rem, 12vw, 11rem);
+  }
+  .next__head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gap);
+    align-items: end;
+  }
+  .next__title {
+    grid-column: 1 / span 7;
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    font-weight: 500;
+  }
+  .next__intro {
+    grid-column: 8 / -1;
+  }
+
+  .idea {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gap);
+    align-items: center;
+  }
+  .idea__pic {
+    grid-column: 1 / span 7;
+  }
+  .idea__info {
+    grid-column: 9 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .idea--flip .idea__pic {
+    grid-column: 6 / -1;
+    grid-row: 1;
+  }
+  .idea--flip .idea__info {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+  }
+  .idea__cap {
+    padding-top: 0.75rem;
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .idea__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+  .pulse {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 999px;
+    background: var(--field);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse {
+      animation: blink 1.8s var(--ease-in-out) infinite alternate;
+    }
+  }
+  @keyframes blink {
+    to {
+      opacity: 0.25;
+    }
+  }
+  .idea__name {
+    font-family: var(--font-display), sans-serif;
+    font-size: clamp(2.25rem, 4vw, 3.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    font-weight: 500;
+    margin: 0;
+  }
+  .idea__desc {
+    max-width: 40ch;
+  }
+  .idea .meta div {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
   @media (max-width: 900px) {
+    .next__title,
+    .next__intro,
+    .idea__pic,
+    .idea__info,
+    .idea--flip .idea__pic,
+    .idea--flip .idea__info,
     .h2,
     .top__side,
     .shot,
@@ -263,6 +396,9 @@ const site = t.work.site;
     }
     .info {
       margin-top: 1rem;
+    }
+    .idea--flip .idea__info {
+      grid-row: 2;
     }
   }
 </style>

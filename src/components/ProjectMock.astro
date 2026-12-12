@@ -1,0 +1,350 @@
+---
+// Interface concepts for projects still in progress, drawn in HTML.
+import type { Locale } from "../i18n/ui";
+
+const { id, lang } = Astro.props as { id: string; lang: Locale };
+const es = lang === "es";
+
+const rain = [20, 35, 60, 85, 90, 70, 45, 25];
+const hours = ["14", "15", "16", "17", "18", "19", "20", "21"];
+const ring = 2 * Math.PI * 88;
+---
+
+<div class="mock" data-ui data-mock={id}>
+  {
+    id === "orballo" && (
+      <div class="app orballo">
+        <div class="o-top">
+          <div>
+            <p class="o-place">Santiago de Compostela</p>
+            <p class="o-when">{es ? "Ahora · 13:40" : "Now · 13:40"}</p>
+          </div>
+          <p class="o-temp">14°</p>
+        </div>
+        <p class="o-answer">
+          <strong>85%</strong>
+          {es ? "de lluvia a las 17:00" : "chance of rain at 17:00"}
+        </p>
+        <div class="o-chart" aria-hidden="true">
+          {rain.map((v, i) => (
+            <div class="o-col" style={`--i:${i}`}>
+              <span class="o-pct">{v}</span>
+              <span class="o-bar" style={`--h:${v / 100}`} />
+              <span class="o-h">{hours[i]}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  {
+    id === "foco" && (
+      <div class="app foco">
+        <div class="f-ring">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="88" class="f-track" />
+            <circle
+              cx="100"
+              cy="100"
+              r="88"
+              class="f-prog"
+              style={`stroke-dasharray:${ring.toFixed(1)};--off:${(ring * 0.36).toFixed(1)}`}
+            />
+          </svg>
+          <div class="f-time">
+            <span>15:58</span>
+            <small>{es ? "Concentración" : "Focus"}</small>
+          </div>
+        </div>
+        <div class="f-side">
+          <div class="f-btns">
+            <span class="f-btn f-btn--on">{es ? "Pausa" : "Pause"}</span>
+            <span class="f-btn">{es ? "Reiniciar" : "Reset"}</span>
+          </div>
+          <p class="f-k">{es ? "Sesiones hoy" : "Sessions today"}</p>
+          <div class="f-dots" aria-hidden="true">
+            <i class="on" /><i class="on" /><i class="on" /><i class="half" /><i /><i />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    id === "atallo" && (
+      <div class="app atallo">
+        <div class="a-form">
+          <span class="a-input">https://www.example.com/blog/2026/how-i-built-my-first-app?ref=newsletter</span>
+          <span class="a-go">{es ? "Acortar" : "Shorten"}</span>
+        </div>
+        <div class="a-result">
+          <span class="a-short">atallo.link/x7Gk2</span>
+          <span class="a-copy">{es ? "Copiar" : "Copy"}</span>
+        </div>
+        <ul class="a-list">
+          <li>
+            <span>atallo.link/portfolio</span>
+            <span class="a-n">128 {es ? "clics" : "clicks"}</span>
+          </li>
+          <li>
+            <span>atallo.link/cv-2026</span>
+            <span class="a-n">54 {es ? "clics" : "clicks"}</span>
+          </li>
+          <li>
+            <span>atallo.link/spency</span>
+            <span class="a-n">31 {es ? "clics" : "clicks"}</span>
+          </li>
+        </ul>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .mock {
+    height: 100%;
+    min-height: clamp(18rem, 30vw, 26rem);
+    display: grid;
+    place-items: center;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    background: var(--surface);
+    border-radius: 4px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .app {
+    width: min(100%, 30rem);
+    background: var(--ground);
+    border-radius: 16px;
+    padding: clamp(1.25rem, 2.4vw, 1.75rem);
+    box-sizing: border-box;
+    transition: transform 0.9s var(--ease-out);
+  }
+  .mock:hover .app {
+    transform: translate3d(0, -0.5rem, 0) rotate(-0.6deg);
+  }
+
+  /* ---------- Orballo ---------- */
+  .o-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .o-place {
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .o-when {
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .o-temp {
+    font-family: var(--font-display), sans-serif;
+    font-size: 3.25rem;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+  .o-answer {
+    margin: 1.25rem 0 1.5rem;
+    font-size: 1rem;
+  }
+  .o-answer strong {
+    background: var(--field);
+    color: var(--on-field);
+    border-radius: 999px;
+    padding: 0.1em 0.5em;
+    margin-right: 0.3em;
+  }
+  .o-chart {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 0.4rem;
+    height: 8.5rem;
+  }
+  .o-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.7rem;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .o-bar {
+    flex: 1;
+    width: 100%;
+    border-radius: 4px;
+    background: var(--ink);
+    transform-origin: bottom;
+    transform: scaleY(var(--h));
+    opacity: calc(0.35 + var(--h) * 0.65);
+  }
+
+  /* ---------- Foco ---------- */
+  .foco {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2rem);
+  }
+  .f-ring {
+    position: relative;
+    width: 44%;
+    flex: none;
+    aspect-ratio: 1;
+  }
+  .f-ring svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+  .f-track {
+    fill: none;
+    stroke: var(--surface-2);
+    stroke-width: 10;
+  }
+  .f-prog {
+    fill: none;
+    stroke: var(--field);
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-dashoffset: var(--off);
+  }
+  .f-time {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+  }
+  .f-time span {
+    font-family: var(--font-display), sans-serif;
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .f-time small {
+    font-size: 0.75rem;
+    color: var(--ink-2);
+    margin-top: 0.3rem;
+  }
+  .f-side {
+    flex: 1;
+    min-width: 0;
+  }
+  .f-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+  }
+  .f-btn {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 0.55rem 0.9rem;
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  .f-btn--on {
+    background: var(--ink);
+    color: var(--ground);
+  }
+  .f-k {
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+    margin-bottom: 0.6rem;
+  }
+  .f-dots {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .f-dots i {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+  .f-dots i.on {
+    background: var(--ink);
+  }
+  .f-dots i.half {
+    background: var(--field);
+  }
+
+  /* ---------- Atallo ---------- */
+  .a-form {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .a-input {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 0.8rem 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .a-go {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    background: var(--field);
+    color: var(--on-field);
+  }
+  .a-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 1.25rem 0;
+  }
+  .a-short {
+    font-family: var(--font-display), sans-serif;
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    letter-spacing: -0.03em;
+  }
+  .a-copy {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 0.5rem 0.8rem;
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  .a-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .a-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .a-n {
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app {
+      transition: none;
+    }
+    .mock:hover .app {
+      transform: none;
+    }
+  }
+</style>

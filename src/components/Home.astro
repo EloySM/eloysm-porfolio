@@ -3,7 +3,6 @@ import Layout from "../layouts/Layout.astro";
 import Hero from "./Hero.astro";
 import Projects from "./Projects.astro";
 import About from "./About.astro";
-import Fisterra from "./Fisterra.astro";
 import Contact from "./Contact.astro";
 import { ui, type Locale } from "../i18n/ui";
 
@@ -15,6 +14,5 @@ const t = ui[lang];
   <Hero t={t} />
   <Projects t={t} lang={lang} />
   <About t={t} />
-  <Fisterra t={t} />
   <Contact t={t} />
 </Layout>

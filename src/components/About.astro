@@ -1,7 +1,4 @@
 ---
-import { Image } from "astro:assets";
-import street from "../assets/photos/rua-nova-santiago.jpg";
-import horreo from "../assets/photos/horreo.jpg";
 import type { T } from "../i18n/ui";
 
 const { t } = Astro.props as { t: T };
@@ -9,26 +6,14 @@ const a = t.about;
 ---
 
 <section id="about" class="about wrap" aria-labelledby="about-title">
-  <figure class="street">
-    <div class="street__frame" data-reveal>
-      <div class="street__move" data-parallax="0.1">
-        <Image
-          src={street}
-          alt={a.streetAlt}
-          widths={[500, 800, 1200]}
-          sizes="(max-width: 900px) 100vw, 40vw"
-          class="cover"
-        />
-      </div>
-    </div>
-    <figcaption>{a.streetCaption}</figcaption>
-  </figure>
-
-  <div class="text">
+  <div class="intro">
     <h2 id="about-title" class="h2" data-lines>
       <span class="line"><span>{a.title}</span></span>
     </h2>
     <p class="statement" data-reveal style="--i:1">{a.statement}</p>
+  </div>
+
+  <div class="text">
     <div class="cols" data-reveal style="--i:2">
       <p>{a.p1}</p>
       <p>{a.p2}</p>
@@ -58,19 +43,6 @@ const a = t.about;
       }
     </ul>
   </div>
-
-  <figure class="horreo" data-reveal style="--i:2">
-    <div class="horreo__frame">
-      <Image
-        src={horreo}
-        alt={a.horreoAlt}
-        widths={[400, 700, 1000]}
-        sizes="(max-width: 900px) 100vw, 30vw"
-        class="cover"
-      />
-    </div>
-    <figcaption>{a.horreoCaption}</figcaption>
-  </figure>
 </section>
 
 <style>
@@ -79,46 +51,14 @@ const a = t.about;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--gap);
-    row-gap: clamp(4rem, 9vw, 8rem);
+    row-gap: clamp(4rem, 8vw, 7rem);
   }
 
-  figure {
-    margin: 0;
-  }
-  figcaption {
-    padding-top: 0.75rem;
-    font-size: var(--fs-small);
-    color: var(--ink-2);
-  }
-  .cover {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .street {
-    grid-column: 1 / span 5;
-    align-self: start;
-  }
-  .street__frame {
-    position: relative;
-    aspect-ratio: 4 / 5.4;
-    overflow: hidden;
-    border-radius: 4px;
-    background: var(--surface);
-  }
-  .street__move {
-    position: absolute;
-    inset: -7% 0;
-    transform: translate3d(0, var(--py, 0px), 0);
-  }
-
-  .text {
-    grid-column: 7 / -1;
+  .intro {
+    grid-column: 1 / span 6;
     display: flex;
     flex-direction: column;
     gap: clamp(1.75rem, 3vw, 2.75rem);
-    padding-top: 0.5rem;
   }
   .h2 {
     font-size: var(--fs-h2);
@@ -130,12 +70,19 @@ const a = t.about;
     font-size: var(--fs-statement);
     line-height: 1.25;
     letter-spacing: -0.015em;
-    max-width: 28ch;
+    max-width: 26ch;
+  }
+
+  .text {
+    grid-column: 8 / -1;
+    align-self: end;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
   }
   .cols {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--gap);
+    gap: 1.25rem;
   }
   .facts {
     display: grid;
@@ -158,25 +105,27 @@ const a = t.about;
   }
 
   .stack {
-    grid-column: 1 / span 7;
+    grid-column: 1 / -1;
   }
   .stack__title {
     font-size: var(--fs-statement);
     font-weight: 500;
     letter-spacing: -0.02em;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
   }
   .stack__list {
     list-style: none;
     margin: 0;
     padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
   }
   .stack__list li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(9rem, 15rem);
-    align-items: baseline;
-    gap: 0.4rem 2rem;
-    padding: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.25rem 0;
   }
   .k {
     font-family: var(--font-display), sans-serif;
@@ -197,40 +146,15 @@ const a = t.about;
     color: var(--accent-ink);
   }
 
-  .horreo {
-    grid-column: 9 / -1;
-    align-self: end;
-  }
-  .horreo__frame {
-    aspect-ratio: 4 / 3.4;
-    overflow: hidden;
-    border-radius: 4px;
-    background: var(--surface);
-  }
-  .horreo__frame :global(img) {
-    transition: transform 1.4s var(--ease-out);
-  }
-  .horreo:hover .horreo__frame :global(img) {
-    transform: scale(1.05);
-  }
-
   @media (max-width: 900px) {
-    .street,
-    .text,
-    .stack,
-    .horreo {
+    .intro,
+    .text {
       grid-column: 1 / -1;
-    }
-    .street__frame {
-      aspect-ratio: 4 / 3.6;
     }
   }
   @media (max-width: 640px) {
-    .stack__list li {
-      grid-template-columns: 1fr;
-    }
-    .cols,
-    .facts {
+    .facts,
+    .stack__list {
       grid-template-columns: 1fr;
     }
   }
