@@ -296,7 +296,7 @@ export const LINKS = {
   email: "esanchezmeijide@gmail.com",
   spency: "https://www.spency.app",
   spencyCode: "https://github.com/EloySM/spency",
-  siteCode: "https://github.com/EloySM/eloysm-portfolio",
+  siteCode: "https://github.com/EloySM/eloysm-porfolio",
 };
 
 export const CREDITS = [
