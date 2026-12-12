@@ -1,39 +1,47 @@
 // @ts-check
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig, fontProviders } from "astro/config";
 
-import tailwindcss from '@tailwindcss/vite';
+import tailwindcss from "@tailwindcss/vite";
 
-import sitemap from '@astrojs/sitemap';
+import sitemap from "@astrojs/sitemap";
 
-import vercel from '@astrojs/vercel';
+import vercel from "@astrojs/vercel";
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://eloysm.dev',
+  site: "https://eloysm.dev",
   integrations: [sitemap()],
 
   experimental: {
-    fonts: [{
-      provider: fontProviders.fontsource(),
-      name: 'Onest',
-      cssVariable: '--font-onest'
-      },{
+    fonts: [
+      {
         provider: fontProviders.fontsource(),
-        name: 'Cal Sans',
-        cssVariable: '--font-cal-sans'
-      }
-    ]
+        name: "Bricolage Grotesque",
+        cssVariable: "--font-display",
+        weights: [500, 600],
+        styles: ["normal"],
+        fallbacks: ["system-ui", "sans-serif"],
+      },
+      {
+        provider: fontProviders.fontsource(),
+        name: "Instrument Sans",
+        cssVariable: "--font-text",
+        weights: [400, 500, 600],
+        styles: ["normal"],
+        fallbacks: ["system-ui", "sans-serif"],
+      },
+    ],
   },
 
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
   },
 
   i18n: {
     defaultLocale: "en",
     locales: ["en", "es"],
     routing: {
-      prefixDefaultLocale: false
+      prefixDefaultLocale: false,
     },
   },
 

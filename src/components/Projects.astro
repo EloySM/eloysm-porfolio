@@ -1,156 +1,268 @@
 ---
-import ReactIcon from "../assets/react_dark.svg";
-import NextIcon from "../assets/nextjs_icon_dark.svg";
-import SupabaseIcon from "../assets/supabase.svg";
-import TailwindIcon from "../assets/tailwindcss.svg";
-import TypeScriptIcon from "../assets/typescript.svg";
+import { Image } from "astro:assets";
+import shot from "../assets/photos/spency.webp";
+import SpencyDemo from "./SpencyDemo.astro";
+import { LINKS, type T, type Locale } from "../i18n/ui";
 
-const ICONS = {
-  React: ReactIcon,
-  "Next.js": NextIcon,
-  Supabase: SupabaseIcon,
-  Tailwind: TailwindIcon,
-  TypeScript: TypeScriptIcon,
-} as const;
-
-import { ui, type Locale } from "../i18n/ui";
-
-type T = (typeof ui)[Locale];
-type Links = { linkedin: string; github: string; email: string };
-
-const { t, links } = Astro.props as { t: T; links: Links };
+const { t, lang } = Astro.props as { t: T; lang: Locale };
+const s = t.work.spency;
+const site = t.work.site;
 ---
 
-<section id="projects" class="w-full lg:w-5xl mx-auto mt-22 py-12">
-  <div class="flex items-end justify-between gap-6">
-    <div>
-      <p class="text-sm uppercase tracking-wider text-white/60">
-        {t.projects.eyebrow}
-      </p>
-      <h2
-        class="text-3xl sm:text-4xl font-bold text-white"
-        style="font-family: var(--font-cal-sans);"
-      >
-        {t.projects.title}
-      </h2>
-      <p class="mt-3 text-white/70 max-w-2xl">{t.projects.intro}</p>
+<section id="work" class="work wrap" aria-labelledby="work-title">
+  <div class="top">
+    <h2 id="work-title" class="h2" data-lines>
+      <span class="line"><span>{t.work.title}</span></span>
+    </h2>
+    <div class="top__side" data-reveal style="--i:1">
+      <p>{t.work.intro}</p>
+      <a href={LINKS.github} target="_blank" rel="noopener" class="link more">
+        {t.work.more} <span aria-hidden="true">↗</span>
+      </a>
     </div>
+  </div>
 
+  <article class="spency" aria-labelledby="spency-title">
     <a
-      href={links.github}
+      href={LINKS.spency}
       target="_blank"
       rel="noopener"
-      class="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white/80 hover:text-white hover:bg-white/10 transition"
+      class="shot"
+      data-reveal
+      aria-label={s.live}
     >
-      {t.projects.ctaGithub}
-      <span aria-hidden="true">→</span>
+      <div class="shot__in">
+        <Image
+          src={shot}
+          alt={s.shotAlt}
+          widths={[600, 900, 1200]}
+          sizes="(max-width: 900px) 100vw, 60vw"
+          class="shot__img"
+        />
+      </div>
+      <span class="shot__cta" aria-hidden="true">spency.app ↗</span>
     </a>
-  </div>
 
-  <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
-    <!-- Project card -->
-    <article
-      class="group rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:bg-white/10 flex flex-col min-h-65"
-    >
-      <div class="flex items-start justify-between gap-4">
-        <h3 class="text-lg font-semibold text-white">
-          {t.projects.card1.title}
-        </h3>
-        <span
-          class="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs text-white/70"
-        >
-          {t.projects.card1.type}
-        </span>
-      </div>
-      <!-- No se puede poner /public/spency.webp porque no se reconoce la ruta en el servidor de vercel -->
-      <img
-        src="/spency.webp"
-        alt={t.projects.card1.title}
-        loading="lazy"
-        class="mt-4 w-full rounded-xl transition duration-700 ease-in-out hover:scale-105"
-      />
+    <div class="info">
+      <h3 id="spency-title" class="name" data-reveal style="--i:1">{s.name}</h3>
+      <p class="kind" data-reveal style="--i:2">{s.kind}</p>
+      <p class="desc" data-reveal style="--i:3">{s.desc}</p>
 
-      <p class="mt-4 text-white/70">{t.projects.card1.desc}</p>
-
-      <!-- Tags + buttons pinned to bottom -->
-      <div class="mt-auto">
-        <div class="mt-10 mb-10 flex flex-wrap justify-end gap-2">
-          {
-            t.projects.card1.tags.map((tag: string) => {
-              const Icon = (ICONS as any)[tag];
-              return (
-                <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs text-white/70">
-                  {Icon && <Icon class="size-4 block" />}
-                  <span class="leading-none">{tag}</span>
-                </span>
-              );
-            })
-          }
+      <dl class="meta" data-reveal style="--i:4">
+        <div>
+          <dt>{s.roleLabel}</dt>
+          <dd>{s.role}</dd>
         </div>
-
-        <div class="mt-4 flex items-center gap-3">
-          <a
-            href="https://www.spency.app"
-            target="_blank"
-            rel="noopener"
-            class="inline-flex items-center justify-center rounded-full bg-white text-black px-4 py-2 text-sm font-medium hover:opacity-90 transition"
-          >
-            {t.projects.card1.live}
-          </a>
-          <a
-            href="https://github.com/EloySM/spency"
-            target="_blank"
-            rel="noopener"
-            class="inline-flex items-center justify-center rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white/80 hover:text-white hover:bg-white/10 transition"
-          >
-            {t.projects.card1.code}
-          </a>
+        <div>
+          <dt>{s.stackLabel}</dt>
+          <dd>{s.stack.join(", ")}</dd>
         </div>
+      </dl>
+
+      <div class="actions" data-reveal style="--i:5">
+        <a href={LINKS.spency} target="_blank" rel="noopener" class="btn">
+          {s.live} <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+        <a href={LINKS.spencyCode} target="_blank" rel="noopener" class="link">{s.code}</a>
       </div>
-    </article>
+    </div>
 
-    <!-- Placeholder Card (Future project) -->
-    <article
-      class="group rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:bg-white/10 flex flex-col min-h-65"
-    >
-      <div class="flex items-start justify-between gap-4">
-        <h3 class="text-lg font-semibold text-white/70">In the future</h3>
-        <span
-          class="rounded-full border border-white/10 bg-black/20 px-3 py-1 text-xs text-white/60"
-        >
-          Soon
-        </span>
-      </div>
+    <div class="demo-slot" data-reveal style="--i:1">
+      <SpencyDemo t={t} lang={lang} />
+    </div>
+  </article>
 
-      <p class="mt-3 text-white/50">New project coming soon.</p>
+  <article class="site" aria-labelledby="site-title">
+    <h3 id="site-title" class="site__name" data-reveal>{site.name}</h3>
+    <div class="site__info" data-reveal style="--i:1">
+      <p class="kind">{site.kind}</p>
+      <p>{site.desc}</p>
+      <p class="stack">{site.stack.join(" · ")}</p>
+      <a href={LINKS.siteCode} target="_blank" rel="noopener" class="link">
+        {site.code} <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </article>
 
-      <!-- Tags + buttons pinned to bottom -->
-      <div class="mt-auto">
-        <div class="mt-10 mb-10 flex flex-wrap justify-end gap-2">
-          <span class="rounded-full bg-white/5 px-3 py-1 text-xs text-white/50"
-            >—</span
-          >
-          <span class="rounded-full bg-white/5 px-3 py-1 text-xs text-white/50"
-            >—</span
-          >
-          <span class="rounded-full bg-white/5 px-3 py-1 text-xs text-white/50"
-            >—</span
-          >
-        </div>
-
-        <div class="mt-4 flex items-center gap-3">
-          <span
-            class="inline-flex items-center justify-center rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/40"
-          >
-            Live
-          </span>
-          <span
-            class="inline-flex items-center justify-center rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/40"
-          >
-            Code
-          </span>
-        </div>
-      </div>
-    </article>
-  </div>
+  <p class="private" data-reveal>{t.work.private}</p>
 </section>
+
+<style>
+  .work {
+    padding-top: var(--section);
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gap);
+    align-items: end;
+  }
+  .h2 {
+    grid-column: 1 / span 8;
+    font-size: var(--fs-h2);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    font-weight: 500;
+  }
+  .top__side {
+    grid-column: 9 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-bottom: 0.6rem;
+  }
+  .more {
+    align-self: flex-start;
+    font-weight: 500;
+  }
+
+  .spency {
+    margin-top: clamp(3rem, 7vw, 6rem);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gap);
+    row-gap: var(--gap);
+  }
+
+  .shot {
+    grid-column: 1 / span 8;
+    position: relative;
+    display: block;
+    background: var(--field);
+    border-radius: 4px;
+    overflow: hidden;
+    padding: clamp(1.5rem, 5vw, 5rem) clamp(1.5rem, 5vw, 5rem) 0;
+    text-decoration: none;
+    color: var(--on-field);
+  }
+  .shot__in {
+    border-radius: 10px 10px 0 0;
+    overflow: hidden;
+    transform: translate3d(0, 0, 0);
+    transition: transform 1s var(--ease-out);
+  }
+  .shot__img {
+    width: 100%;
+    transition: transform 1.2s var(--ease-out);
+  }
+  .shot:hover .shot__in {
+    transform: translate3d(0, -0.75rem, 0);
+  }
+  .shot:hover .shot__img {
+    transform: scale(1.03);
+  }
+  .shot__cta {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.25rem;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    opacity: 0;
+    transform: translate3d(0, -0.4rem, 0);
+    transition:
+      opacity 0.4s var(--ease-out),
+      transform 0.5s var(--ease-out);
+  }
+  .shot:hover .shot__cta,
+  .shot:focus-visible .shot__cta {
+    opacity: 1;
+    transform: none;
+  }
+
+  .info {
+    grid-column: 9 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-self: end;
+  }
+  .name {
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    font-weight: 500;
+  }
+  .kind {
+    color: var(--ink-2);
+    font-size: 1rem;
+  }
+  .desc {
+    max-width: 38ch;
+  }
+  .meta {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0.5rem 0 0.75rem;
+    font-size: 1rem;
+  }
+  .meta div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+  }
+  .meta dt {
+    color: var(--ink-2);
+  }
+  .meta dd {
+    margin: 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .demo-slot {
+    grid-column: 1 / -1;
+  }
+
+  .site {
+    margin-top: clamp(5rem, 10vw, 9rem);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gap);
+    align-items: end;
+    padding-top: clamp(2rem, 4vw, 3rem);
+    background: linear-gradient(var(--surface), var(--surface)) top / 100% 0.375rem no-repeat;
+  }
+  .site__name {
+    grid-column: 1 / span 7;
+    font-size: clamp(2.75rem, 7.5vw, 8rem);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    font-weight: 500;
+  }
+  .site__info {
+    grid-column: 8 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+  .stack {
+    color: var(--ink-2);
+    font-size: 1rem;
+  }
+
+  .private {
+    margin-top: 3rem;
+    color: var(--ink-2);
+    font-size: 1rem;
+  }
+
+  @media (max-width: 900px) {
+    .h2,
+    .top__side,
+    .shot,
+    .info,
+    .site__name,
+    .site__info {
+      grid-column: 1 / -1;
+    }
+    .info {
+      margin-top: 1rem;
+    }
+  }
+</style>

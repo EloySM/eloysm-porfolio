@@ -1,124 +1,282 @@
 ---
-const { t, links } = Astro.props;
+import { LINKS, type T } from "../i18n/ui";
+
+const { t } = Astro.props as { t: T };
+const f = t.contact.form;
+const mail = `mailto:${LINKS.email}`;
 ---
 
-<section id="contact" class="w-full lg:w-5xl mx-auto mt-22 py-12">
-  <div class="rounded-3xl border border-white/10 bg-white/5 p-8 sm:p-10">
-    <p class="text-sm uppercase tracking-wider text-white/60">
-      {t.contact.eyebrow}
-    </p>
-    <h2
-      class="mt-2 text-3xl sm:text-4xl font-bold text-white"
-      style="font-family: var(--font-cal-sans);"
+<section id="contact" class="contact" aria-labelledby="contact-title">
+  <div class="in wrap">
+    <div class="left">
+      <h2 id="contact-title" class="h2" data-lines>
+        <span class="line"><span>{t.contact.title}</span></span>
+      </h2>
+      <p class="intro" data-reveal style="--i:1">{t.contact.intro}</p>
+
+      <div class="direct" data-reveal style="--i:2">
+        <p class="direct__k">{t.contact.direct}</p>
+        <a href={mail} class="email link">{LINKS.email}</a>
+        <ul class="socials">
+          <li><a href={LINKS.linkedin} target="_blank" rel="noopener" class="link">LinkedIn ↗</a></li>
+          <li><a href={LINKS.github} target="_blank" rel="noopener" class="link">GitHub ↗</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <form
+      id="contact-form"
+      class="form"
+      data-reveal
+      style="--i:2"
+      data-sending={f.sending}
+      data-sent={f.sent}
+      data-error={f.error}
+      data-network={f.network}
+      novalidate
     >
-      {t.contact.title}
-    </h2>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-    <p class="mt-4 text-white/70 max-w-2xl">{t.contact.intro}</p>
-
-    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div class="space-y-4">
-        <a
-          href={`https://mail.google.com/mail/?view=cm&fs=1&to=${links.email}`} target="_blank" rel="noopener"
-          class="flex items-center justify-between rounded-2xl border border-white/10 bg-black/20 px-5 py-4 text-white/80 hover:text-white hover:bg-white/10 transition"
-        >
-          <div>
-            <p class="text-sm text-white/60">{t.contact.cards.emailLabel}</p>
-            <p class="font-medium">{t.contact.cards.emailValue}</p>
-          </div>
-          <span aria-hidden="true">→</span>
-        </a>
-
-        <a
-          href={links.linkedin}
-          target="_blank"
-          rel="noopener"
-          class="flex items-center justify-between rounded-2xl border border-white/10 bg-black/20 px-5 py-4 text-white/80 hover:text-white hover:bg-white/10 transition"
-        >
-          <div>
-            <p class="text-sm text-white/60">{t.contact.cards.linkedinLabel}</p>
-            <p class="font-medium">{t.contact.cards.linkedinValue}</p>
-          </div>
-          <span aria-hidden="true">→</span>
-        </a>
-
-        <a
-          href={links.github}
-          target="_blank"
-          rel="noopener"
-          class="flex items-center justify-between rounded-2xl border border-white/10 bg-black/20 px-5 py-4 text-white/80 hover:text-white hover:bg-white/10 transition"
-        >
-          <div>
-            <p class="text-sm text-white/60">{t.contact.cards.githubLabel}</p>
-            <p class="font-medium">{t.contact.cards.githubValue}</p>
-          </div>
-          <span aria-hidden="true">→</span>
-        </a>
+      <div class="row">
+        <div class="field">
+          <label for="name">{f.name}</label>
+          <input id="name" name="name" autocomplete="name" required placeholder={f.namePlaceholder} />
+        </div>
+        <div class="field">
+          <label for="email">{f.email}</label>
+          <input id="email" type="email" name="email" autocomplete="email" required placeholder={f.emailPlaceholder} />
+        </div>
       </div>
 
-      <form
-        id="contact-form"
-        class="rounded-2xl border border-white/10 bg-black/20 p-5 space-y-4"
-      >
-        <!-- Honeypot invisible -->
-        <input
-          class="hidden"
-          type="text"
-          name="website"
-          tabindex="-1"
-          autocomplete="off"
-        />
+      <div class="field">
+        <label for="message">{f.message}</label>
+        <textarea id="message" name="message" rows="6" required placeholder={f.messagePlaceholder}></textarea>
+      </div>
 
-        <div>
-          <label for="name" class="text-sm text-white/70"
-            >{t.contact.form.name}</label
-          >
-          <input
-            id="name"
-            name="name"
-            required
-            class="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:ring-1 focus:ring-white/30"
-            placeholder={t.contact.form.namePlaceholder}
-          />
-        </div>
-
-        <div>
-          <label for="email" class="text-sm text-white/70"
-            >{t.contact.form.email}</label
-          >
-          <input
-            id="email"
-            type="email"
-            name="email"
-            required
-            class="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:ring-1 focus:ring-white/30"
-            placeholder={t.contact.form.emailPlaceholder}
-          />
-        </div>
-
-        <div>
-          <label for="message" class="text-sm text-white/70"
-            >{t.contact.form.message}</label
-          >
-          <textarea
-            id="message"
-            name="message"
-            rows="4"
-            required
-            class="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:ring-1 focus:ring-white/30"
-            placeholder={t.contact.form.messagePlaceholder}></textarea>
-        </div>
-
-        <button
-          id="contact-submit"
-          type="submit"
-          class="w-full rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black hover:opacity-90 transition"
-        >
-          {t.contact.form.submit}
+      <div class="submit">
+        <button id="contact-submit" type="submit" class="send">
+          <span>{f.submit}</span>
+          <span class="arrow" aria-hidden="true">→</span>
         </button>
-
-        <p id="contact-status" class="text-xs text-white/60"></p>
-      </form>
-    </div>
+        <p id="contact-status" class="status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
   </div>
 </section>
+
+<script>
+  const form = document.getElementById("contact-form") as HTMLFormElement | null;
+  const statusEl = document.getElementById("contact-status");
+  const btn = document.getElementById("contact-submit") as HTMLButtonElement | null;
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    if (!statusEl || !btn) return;
+    const msg = form.dataset;
+    statusEl.textContent = msg.sending!;
+    statusEl.dataset.state = "busy";
+    btn.disabled = true;
+
+    try {
+      const res = await fetch("/api/contact", { method: "POST", body: new FormData(form) });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        statusEl.textContent = msg.sent!;
+        statusEl.dataset.state = "ok";
+        form.reset();
+      } else {
+        statusEl.textContent = msg.error!;
+        statusEl.dataset.state = "error";
+      }
+    } catch {
+      statusEl.textContent = msg.network!;
+      statusEl.dataset.state = "error";
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .contact {
+    margin-top: var(--section);
+    background: var(--field);
+    color: var(--on-field);
+    --ink-2: rgba(13, 15, 14, 0.68);
+    --accent-ink: #0d0f0e;
+  }
+  .contact ::selection {
+    background: var(--on-field);
+    color: var(--field);
+  }
+  .in {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gap);
+    padding-top: clamp(5rem, 10vw, 9rem);
+    padding-bottom: clamp(5rem, 10vw, 9rem);
+  }
+
+  .left {
+    grid-column: 1 / span 6;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+  .h2 {
+    font-size: clamp(3.25rem, 9vw, 10rem);
+    line-height: 0.88;
+    letter-spacing: -0.055em;
+    font-weight: 500;
+    margin-left: -0.04em;
+  }
+  .intro {
+    font-size: var(--fs-statement);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    max-width: 22ch;
+  }
+  .direct {
+    margin-top: auto;
+    padding-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .direct__k {
+    color: var(--ink-2);
+    font-size: 1rem;
+  }
+  .email {
+    font-family: var(--font-display), sans-serif;
+    font-size: clamp(1.35rem, 2.6vw, 2.4rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    align-self: flex-start;
+    overflow-wrap: anywhere;
+  }
+  .socials {
+    list-style: none;
+    display: flex;
+    gap: 1.5rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    font-weight: 500;
+  }
+
+  .form {
+    grid-column: 8 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    align-self: end;
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  label {
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+  input,
+  textarea {
+    font: inherit;
+    font-size: 1rem;
+    color: var(--on-field);
+    background: rgba(13, 15, 14, 0.07);
+    border: 0;
+    border-bottom: 2px solid rgba(13, 15, 14, 0.25);
+    border-radius: 4px 4px 0 0;
+    padding: 0.9rem 1rem;
+    transition:
+      background-color 0.3s var(--ease-out),
+      border-color 0.3s var(--ease-out);
+    resize: vertical;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: rgba(13, 15, 14, 0.45);
+  }
+  input:hover,
+  textarea:hover {
+    background: rgba(13, 15, 14, 0.1);
+  }
+  input:focus,
+  textarea:focus {
+    outline: none;
+    background: rgba(13, 15, 14, 0.12);
+    border-color: var(--on-field);
+  }
+  input:user-invalid,
+  textarea:user-invalid {
+    border-color: #8a1c1c;
+  }
+
+  .submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 0.5rem;
+  }
+  .send {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.05rem 1.75rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--on-field);
+    color: var(--field);
+    font: 500 1rem/1 var(--font-text), sans-serif;
+    cursor: pointer;
+    transition: transform 0.35s var(--ease-out);
+  }
+  .send .arrow {
+    transition: transform 0.45s var(--ease-out);
+  }
+  .send:hover .arrow {
+    transform: translateX(0.3rem);
+  }
+  .send:active {
+    transform: scale(0.97);
+  }
+  .send:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .status {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .status[data-state="error"] {
+    color: #6b1010;
+  }
+
+  @media (max-width: 900px) {
+    .left,
+    .form {
+      grid-column: 1 / -1;
+    }
+    .form {
+      margin-top: 2rem;
+    }
+  }
+  @media (max-width: 560px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

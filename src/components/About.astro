@@ -1,19 +1,237 @@
 ---
-import { ui, type Locale } from '../i18n/ui'
+import { Image } from "astro:assets";
+import street from "../assets/photos/rua-nova-santiago.jpg";
+import horreo from "../assets/photos/horreo.jpg";
+import type { T } from "../i18n/ui";
 
-type T = (typeof ui)[Locale]
-
-const { t } = Astro.props as { t: T }
+const { t } = Astro.props as { t: T };
+const a = t.about;
 ---
 
-<section id="about" class="w-full lg:w-2xl mx-auto mt-22 py-12">
-  <h2 class="text-3xl font-bold mb-6 font-cal-sans text-white">
-    {t.about.title}
-  </h2>
+<section id="about" class="about wrap" aria-labelledby="about-title">
+  <figure class="street">
+    <div class="street__frame" data-reveal>
+      <div class="street__move" data-parallax="0.1">
+        <Image
+          src={street}
+          alt={a.streetAlt}
+          widths={[500, 800, 1200]}
+          sizes="(max-width: 900px) 100vw, 40vw"
+          class="cover"
+        />
+      </div>
+    </div>
+    <figcaption>{a.streetCaption}</figcaption>
+  </figure>
 
-  <div class="space-y-4 text-gray-300 leading-relaxed">
-    <p>{t.about.p1}</p>
-    <p>{t.about.p2}</p>
-    <p>{t.about.p3}</p>
+  <div class="text">
+    <h2 id="about-title" class="h2" data-lines>
+      <span class="line"><span>{a.title}</span></span>
+    </h2>
+    <p class="statement" data-reveal style="--i:1">{a.statement}</p>
+    <div class="cols" data-reveal style="--i:2">
+      <p>{a.p1}</p>
+      <p>{a.p2}</p>
+    </div>
+    <dl class="facts" data-reveal style="--i:3">
+      {
+        a.facts.map((f) => (
+          <div>
+            <dt>{f.k}</dt>
+            <dd>{f.v}</dd>
+          </div>
+        ))
+      }
+    </dl>
   </div>
+
+  <div class="stack">
+    <h3 class="stack__title" data-reveal>{a.stackTitle}</h3>
+    <ul class="stack__list">
+      {
+        a.stack.map((s, i) => (
+          <li data-reveal style={`--i:${i + 1}`}>
+            <span class="k">{s.k}</span>
+            <span class="v">{s.v}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <figure class="horreo" data-reveal style="--i:2">
+    <div class="horreo__frame">
+      <Image
+        src={horreo}
+        alt={a.horreoAlt}
+        widths={[400, 700, 1000]}
+        sizes="(max-width: 900px) 100vw, 30vw"
+        class="cover"
+      />
+    </div>
+    <figcaption>{a.horreoCaption}</figcaption>
+  </figure>
 </section>
+
+<style>
+  .about {
+    padding-top: var(--section);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gap);
+    row-gap: clamp(4rem, 9vw, 8rem);
+  }
+
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    padding-top: 0.75rem;
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .street {
+    grid-column: 1 / span 5;
+    align-self: start;
+  }
+  .street__frame {
+    position: relative;
+    aspect-ratio: 4 / 5.4;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  .street__move {
+    position: absolute;
+    inset: -7% 0;
+    transform: translate3d(0, var(--py, 0px), 0);
+  }
+
+  .text {
+    grid-column: 7 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.75rem, 3vw, 2.75rem);
+    padding-top: 0.5rem;
+  }
+  .h2 {
+    font-size: var(--fs-h2);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    font-weight: 500;
+  }
+  .statement {
+    font-size: var(--fs-statement);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    max-width: 28ch;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    margin: 0;
+    padding: 1.5rem;
+    background: var(--surface);
+    border-radius: 4px;
+  }
+  .facts dt {
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+    margin-bottom: 0.35rem;
+  }
+  .facts dd {
+    margin: 0;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .stack {
+    grid-column: 1 / span 7;
+  }
+  .stack__title {
+    font-size: var(--fs-statement);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+  .stack__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .stack__list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(9rem, 15rem);
+    align-items: baseline;
+    gap: 0.4rem 2rem;
+    padding: 1rem 0;
+  }
+  .k {
+    font-family: var(--font-display), sans-serif;
+    font-size: clamp(1.9rem, 3.6vw, 3.4rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    transition:
+      transform 0.6s var(--ease-out),
+      color 0.3s var(--ease-out);
+  }
+  .v {
+    color: var(--ink-2);
+    font-size: 1rem;
+  }
+  .stack__list li:hover .k {
+    transform: translateX(0.6rem);
+    color: var(--accent-ink);
+  }
+
+  .horreo {
+    grid-column: 9 / -1;
+    align-self: end;
+  }
+  .horreo__frame {
+    aspect-ratio: 4 / 3.4;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  .horreo__frame :global(img) {
+    transition: transform 1.4s var(--ease-out);
+  }
+  .horreo:hover .horreo__frame :global(img) {
+    transform: scale(1.05);
+  }
+
+  @media (max-width: 900px) {
+    .street,
+    .text,
+    .stack,
+    .horreo {
+      grid-column: 1 / -1;
+    }
+    .street__frame {
+      aspect-ratio: 4 / 3.6;
+    }
+  }
+  @media (max-width: 640px) {
+    .stack__list li {
+      grid-template-columns: 1fr;
+    }
+    .cols,
+    .facts {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

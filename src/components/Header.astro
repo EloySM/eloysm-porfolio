@@ -1,49 +1,214 @@
 ---
-import UserIcon from "../assets/user-circle.svg";
-import HouseIcon from "../assets/house.svg";
-import ProjectsIcon from '../assets/projects.svg'
-import ContactIcon from '../assets/contact.svg'
-import SunIcon from '../assets/sun.svg'
-import MoonIcon from '../assets/moon.svg'
+import SunIcon from "../assets/sun.svg";
+import MoonIcon from "../assets/moon.svg";
 import { ui, type Locale } from "../i18n/ui";
 
 const lang = (Astro.currentLocale ?? "en") as Locale;
 const t = ui[lang];
+const home = lang === "es" ? "/es/" : "/";
 
 const items = [
-  { id: 'home', href: '#', label: t.nav.home, Icon: HouseIcon, IconsOnlyd: true},
-  { id: 'abotu', href: '#about', label: t.nav.about, Icon: UserIcon, IconsOnlyd: false},
-  { id: 'projects', href: '#projects', label: t.nav.projects, Icon: ProjectsIcon, IconsOnlyd: false},
-  { id: 'contact', href: '#contact', label: t.nav.contact, Icon: ContactIcon, IconsOnlyd: false},
-]
+  { href: "#work", label: t.nav.work },
+  { href: "#about", label: t.nav.about },
+  { href: "#contact", label: t.nav.contact },
+];
 ---
 
-<header class="mx-auto w-fit">
-  
-  <nav class="flex flex-row items-center justify-center gap-x-1 mt-3 p-0.5 opacity-90 border border-white/10 rounded-full bg-gray-900/50">
-    {items.map((item, idx) => (
-      <>
-      <a href={item.href} class="flex items-center justify-center gap-x-2 p-3 transition hover:bg-gray-600/30 hover:ring-1 hover:ring-white/20 rounded-full"><item.Icon class={'size-4'}/>
-        {!item.IconsOnlyd && <span class="leading-none">{item.label}</span> }
-      </a>
-      {idx !== items.length - 1 && (
-        <span class="h-6 w-px bg-white/10" aria-hidden="true"></span>
-      )}
-      </>
-     
-    ))}
-            
-      <span class="h-6 w-px bg-white/15" aria-hidden="true"></span>
-    
-    <button
-    type="button"
-    class="h-10 inline-flex items-center justify-center rounded-full px-3 transition
-           text-white/85 hover:text-white hover:bg-gray-600/30 hover:ring-1 hover:ring-white/30"
-    aria-label="Toggle theme"
-  >
-    <MoonIcon class="size-4 block" />
-  </button>
-  </nav>
+<header class="bar" data-bar>
+  <div class="bar__in wrap">
+    <a href={home} class="mark" aria-label={t.nav.home}>
+      eloy<span>sm</span>
+    </a>
 
+    <nav class="links" aria-label="Main">
+      {items.map((item) => <a href={item.href} class="link">{item.label}</a>)}
+    </nav>
 
+    <div class="tools">
+      <div class="lang" role="group" aria-label={t.nav.langLabel}>
+        <a href="/?lang=en" hreflang="en" lang="en" aria-current={lang === "en" ? "true" : undefined}>EN</a>
+        <a href="/es/?lang=es" hreflang="es" lang="es" aria-current={lang === "es" ? "true" : undefined}>ES</a>
+      </div>
+
+      <button
+        type="button"
+        class="theme"
+        data-theme-toggle
+        data-to-light={t.nav.toLight}
+        data-to-dark={t.nav.toDark}
+        aria-label={t.nav.toLight}
+      >
+        <SunIcon class="ico ico--sun" aria-hidden="true" />
+        <MoonIcon class="ico ico--moon" aria-hidden="true" />
+      </button>
+
+      <a href="#contact" class="btn btn--sm">{t.nav.cta}</a>
+    </div>
+  </div>
 </header>
+
+<script>
+  // Theme toggle
+  const btn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+  const root = document.documentElement;
+  const label = () => {
+    if (!btn) return;
+    const isDark = root.dataset.theme !== "light";
+    btn.setAttribute("aria-label", isDark ? btn.dataset.toLight! : btn.dataset.toDark!);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", isDark ? "#0d0f0e" : "#eeeee9");
+  };
+  label();
+  btn?.addEventListener("click", () => {
+    const next = root.dataset.theme === "light" ? "dark" : "light";
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+    label();
+  });
+
+  // Hide the bar while scrolling down, bring it back when scrolling up
+  const bar = document.querySelector<HTMLElement>("[data-bar]");
+  let last = window.scrollY;
+  window.addEventListener(
+    "scroll",
+    () => {
+      const y = window.scrollY;
+      if (!bar) return;
+      bar.classList.toggle("is-scrolled", y > 8);
+      const down = y > last && y > 240;
+      bar.classList.toggle("is-hidden", down && !bar.contains(document.activeElement));
+      last = y;
+    },
+    { passive: true },
+  );
+</script>
+
+<style>
+  .bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--nav-h);
+    background: transparent;
+    transition:
+      transform 0.6s var(--ease-out),
+      background-color 0.4s var(--ease-out);
+  }
+  .bar.is-scrolled {
+    background: var(--ground);
+  }
+  .bar.is-hidden {
+    transform: translateY(-100%);
+  }
+  .bar__in {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+  }
+
+  .mark {
+    font-family: var(--font-display), sans-serif;
+    font-weight: 600;
+    font-size: 1.35rem;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    margin-right: auto;
+  }
+  .mark span {
+    color: var(--ink-2);
+    transition: color 0.3s var(--ease-out);
+  }
+  .mark:hover span {
+    color: var(--accent-ink);
+  }
+
+  .links {
+    display: flex;
+    gap: clamp(1.25rem, 2.5vw, 2.5rem);
+    font-size: 1rem;
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: clamp(0.5rem, 3vw, 3rem);
+  }
+
+  .lang {
+    display: flex;
+    gap: 0.15rem;
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+  .lang a {
+    padding: 0.5rem 0.45rem;
+    text-decoration: none;
+    color: var(--ink-2);
+    border-radius: 6px;
+    transition: color 0.3s var(--ease-out);
+  }
+  .lang a:hover,
+  .lang a[aria-current] {
+    color: var(--ink);
+  }
+
+  .theme {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 0.3s var(--ease-out),
+      transform 0.3s var(--ease-out);
+  }
+  .theme:hover {
+    background: var(--surface-2);
+  }
+  .theme:active {
+    transform: scale(0.92);
+  }
+  .theme :global(.ico) {
+    grid-area: 1 / 1;
+    width: 1.1rem;
+    height: 1.1rem;
+    transition:
+      transform 0.6s var(--ease-out),
+      opacity 0.4s var(--ease-out);
+  }
+  /* In dark mode show the sun (what you'll switch to) */
+  :global([data-theme="dark"]) .theme :global(.ico--moon),
+  :global([data-theme="light"]) .theme :global(.ico--sun) {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+
+  .btn--sm {
+    padding: 0.8em 1.2em;
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 760px) {
+    .links {
+      display: none;
+    }
+    .tools {
+      margin-left: 0;
+      gap: 0.4rem;
+    }
+  }
+  @media (max-width: 380px) {
+    .btn--sm {
+      display: none;
+    }
+  }
+</style>

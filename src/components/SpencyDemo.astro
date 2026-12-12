@@ -1,0 +1,371 @@
+---
+import type { T, Locale } from "../i18n/ui";
+
+const { t, lang } = Astro.props as { t: T; lang: Locale };
+const d = t.work.demo;
+
+// Sample monthly spending, in euros
+const DATA: Record<string, number[]> = {
+  "2026": [612, 540, 588, 630, 575, 690, 820, 760, 598, 610, 585, 702],
+  "2025": [680, 610, 640, 655, 630, 720, 905, 840, 650, 660, 640, 790],
+  "2024": [590, 520, 560, 600, 560, 640, 780, 700, 570, 590, 560, 680],
+};
+const base = "2026";
+const initial = "2025";
+const max = Math.max(...Object.values(DATA).flat());
+const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+const money = new Intl.NumberFormat(lang === "es" ? "es-ES" : "en-GB", {
+  style: "currency",
+  currency: "EUR",
+  maximumFractionDigits: 0,
+});
+const pct = (a: number, b: number) => Math.round(((a - b) / b) * 100);
+const diff = pct(sum(DATA[base]), sum(DATA[initial]));
+---
+
+<div
+  class="demo"
+  data-ui
+  data-demo
+  data-sets={JSON.stringify(DATA)}
+  data-max={max}
+  data-lang={lang === "es" ? "es-ES" : "en-GB"}
+  data-less={d.less}
+  data-more={d.more}
+  data-months={JSON.stringify(d.monthsLong)}
+>
+  <div class="head">
+    <h3 class="h">{d.title}</h3>
+    <div class="pick" role="radiogroup" aria-label={d.pick}>
+      <span class="pick__label" aria-hidden="true">{d.pick}</span>
+      {
+        ["2025", "2024"].map((y) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={y === initial ? "true" : "false"}
+            data-year={y}
+            tabindex={y === initial ? 0 : -1}
+          >
+            {y}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="summary">
+      <p class="sum__k">{d.spent}</p>
+      <p class="sum__v">{money.format(sum(DATA[base]))}</p>
+      <p class="sum__d" aria-live="polite">
+        <span data-delta class:list={["delta", diff < 0 ? "is-down" : "is-up"]}>
+          {Math.abs(diff)}%
+        </span>
+        <span data-delta-text>{diff < 0 ? d.less : d.more} <span data-year-label>{initial}</span></span>
+      </p>
+      <p class="readout" data-readout aria-hidden="true">&nbsp;</p>
+    </div>
+
+    <div class="chart" role="img" aria-label={`${d.spent}: ${money.format(sum(DATA[base]))}`}>
+      {
+        DATA[base].map((v, i) => (
+          <div class="col" data-col={i} style={`--i:${i}`}>
+            <div class="bars">
+              <span class="bar bar--base" style={`--h:${(v / max).toFixed(3)}`} />
+              <span class="bar bar--cmp" data-cmp style={`--h:${(DATA[initial][i] / max).toFixed(3)}`} />
+            </div>
+            <span class="m">{d.months[i]}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="key"><i class="sw sw--base"></i>2026</span>
+    <span class="key"><i class="sw sw--cmp"></i><span data-year-label>{initial}</span></span>
+    <span class="note">{d.sample}</span>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-demo]").forEach((root) => {
+    const sets: Record<string, number[]> = JSON.parse(root.dataset.sets!);
+    const max = Number(root.dataset.max);
+    const months: string[] = JSON.parse(root.dataset.months!);
+    const money = new Intl.NumberFormat(root.dataset.lang, {
+      style: "currency",
+      currency: "EUR",
+      maximumFractionDigits: 0,
+    });
+    const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-year]")];
+    const cmpBars = [...root.querySelectorAll<HTMLElement>("[data-cmp]")];
+    const delta = root.querySelector<HTMLElement>("[data-delta]")!;
+    const deltaText = root.querySelector<HTMLElement>("[data-delta-text]")!;
+    const readout = root.querySelector<HTMLElement>("[data-readout]")!;
+    let year = buttons.find((b) => b.getAttribute("aria-checked") === "true")!.dataset.year!;
+
+    function render() {
+      const cmp = sets[year];
+      cmpBars.forEach((b, i) => b.style.setProperty("--h", (cmp[i] / max).toFixed(3)));
+      const diff = Math.round(((sum(sets["2026"]) - sum(cmp)) / sum(cmp)) * 100);
+      delta.textContent = `${Math.abs(diff)}%`;
+      delta.classList.toggle("is-down", diff < 0);
+      delta.classList.toggle("is-up", diff >= 0);
+      deltaText.innerHTML = `${diff < 0 ? root.dataset.less : root.dataset.more} <span data-year-label>${year}</span>`;
+      root.querySelectorAll("[data-year-label]").forEach((el) => (el.textContent = year));
+      buttons.forEach((b) => {
+        const on = b.dataset.year === year;
+        b.setAttribute("aria-checked", String(on));
+        b.tabIndex = on ? 0 : -1;
+      });
+    }
+
+    buttons.forEach((b, idx) => {
+      b.addEventListener("click", () => {
+        year = b.dataset.year!;
+        render();
+      });
+      b.addEventListener("keydown", (e) => {
+        if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+        e.preventDefault();
+        const next = buttons[(idx + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1) + buttons.length) % buttons.length];
+        next.focus();
+        next.click();
+      });
+    });
+
+    root.querySelectorAll<HTMLElement>("[data-col]").forEach((col) => {
+      const i = Number(col.dataset.col);
+      const show = () => {
+        readout.textContent = `${months[i]}: ${money.format(sets["2026"][i])} · ${year}: ${money.format(sets[year][i])}`;
+        root.querySelectorAll("[data-col]").forEach((c) => c.classList.toggle("is-dim", c !== col));
+      };
+      const hide = () => {
+        readout.innerHTML = "&nbsp;";
+        root.querySelectorAll("[data-col]").forEach((c) => c.classList.remove("is-dim"));
+      };
+      col.addEventListener("pointerenter", show);
+      col.addEventListener("pointerleave", hide);
+    });
+
+    // grow the bars the first time the chart is seen
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          root.classList.add("is-live");
+          io.disconnect();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(root);
+  });
+</script>
+
+<style>
+  .demo {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: clamp(1.25rem, 2.5vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .h {
+    font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .pick {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: var(--ground);
+    border-radius: 999px;
+  }
+  .pick__label {
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+    padding: 0 0.6rem 0 0.75rem;
+  }
+  .pick button {
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 500 0.9375rem/1 var(--font-text), sans-serif;
+    padding: 0.6rem 0.95rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 0.35s var(--ease-out),
+      color 0.35s var(--ease-out),
+      transform 0.25s var(--ease-out);
+  }
+  .pick button:hover {
+    background: var(--surface-2);
+  }
+  .pick button:active {
+    transform: scale(0.95);
+  }
+  .pick button[aria-checked="true"] {
+    background: var(--field);
+    color: var(--on-field);
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: minmax(11rem, 1fr) 2.4fr;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: end;
+    flex: 1;
+  }
+
+  .sum__k {
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .sum__v {
+    font-family: var(--font-display), sans-serif;
+    font-size: clamp(2.5rem, 4.4vw, 4.25rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin: 0.35rem 0 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .sum__d {
+    font-size: 1rem;
+  }
+  .delta {
+    display: inline-block;
+    font-weight: 600;
+    padding: 0.15em 0.5em;
+    border-radius: 999px;
+    margin-right: 0.35em;
+    font-variant-numeric: tabular-nums;
+  }
+  .delta.is-down {
+    background: var(--field);
+    color: var(--on-field);
+  }
+  .delta.is-up {
+    background: var(--ink);
+    color: var(--ground);
+  }
+  .readout {
+    margin-top: 1rem;
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+    min-height: 1.4em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(0.25rem, 0.8vw, 0.75rem);
+    height: clamp(12rem, 22vw, 17rem);
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: opacity 0.3s var(--ease-out);
+  }
+  .col.is-dim {
+    opacity: 0.35;
+  }
+  .bars {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .bar {
+    flex: 1;
+    height: 100%;
+    border-radius: 3px 3px 0 0;
+    transform-origin: bottom;
+    transform: scaleY(var(--h));
+    transition: transform 0.9s var(--ease-out);
+  }
+  .bar--base {
+    background: var(--ink);
+  }
+  .bar--cmp {
+    background: var(--ink-2);
+    opacity: 0.45;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .demo:not(.is-live) .bar {
+      transform: scaleY(0.02);
+    }
+    .bar {
+      transition-delay: calc(var(--i, 0) * 40ms);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar {
+      transition: none;
+    }
+  }
+  .m {
+    font-size: 0.75rem;
+    color: var(--ink-2);
+    text-align: center;
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--ink);
+  }
+  .sw {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+  }
+  .sw--base {
+    background: var(--ink);
+  }
+  .sw--cmp {
+    background: var(--ink-2);
+    opacity: 0.45;
+  }
+  .note {
+    margin-left: auto;
+  }
+
+  @media (max-width: 640px) {
+    .body {
+      grid-template-columns: 1fr;
+    }
+    .chart {
+      height: 11rem;
+    }
+  }
+</style>

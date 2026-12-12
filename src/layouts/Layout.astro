@@ -1,109 +1,186 @@
 ---
 import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
 import { Font } from "astro:assets";
+import { ui, type Locale } from "../i18n/ui";
 import "../styles/global.css";
+
+const lang = (Astro.currentLocale ?? "en") as Locale;
+const t = ui[lang];
+const site = "https://eloysm.dev";
+const canonical = lang === "es" ? `${site}/es/` : `${site}/`;
 ---
 
-<Font cssVariable="--font-onest" preload />
-<Font cssVariable="--font-cal-sans" preload />
-
-<html lang="en">
+<html lang={lang} data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-text" preload />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="favicon" href="/favicon.svg" />
-    <link rel="icon" type="image/svg" sizes="32x32" href="/favicon.svg" />
-    <link rel="icon" type="image/svg" sizes="16x16" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
-    <title>Eloy's Portfolio - Web Developer and Programmer</title>
-    <meta
-      name="description"
-      content="Hire Eloy to create a web aplication. Web Developer"
-    />
-    <meta property="og:title" content="Eloy Sánchez — Portfolio" />
-    <meta property="og:description" content="Web Developer portfolio." />
+    <title>{t.meta.title}</title>
+    <meta name="description" content={t.meta.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={`${site}/`} />
+    <link rel="alternate" hreflang="es" href={`${site}/es/`} />
+    <link rel="alternate" hreflang="x-default" href={`${site}/`} />
+    <meta name="theme-color" content="#0d0f0e" />
+    <meta property="og:title" content={t.meta.title} />
+    <meta property="og:description" content={t.meta.description} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://eloysm.dev/" />
-    <meta property="og:image" content="https://eloysm.dev/og-image.png" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${site}/og-image.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Theme before first paint, and mark that JS is running -->
     <script is:inline>
       (function () {
-        const forced = new URLSearchParams(location.search).get("lang");
-
-        if (forced === "es") {
-          localStorage.removeItem("locale");
-          return location.replace("/es/" + (location.hash || ""));
-        }
-        if (forced === "en") {
-          localStorage.removeItem("locale");
-          return location.replace("/" + (location.hash || ""));
-        }
-
+        var d = document.documentElement;
+        d.classList.add("js");
+        var theme = null;
         try {
-          const saved = localStorage.getItem("locale");
-          if (saved) return;
-        } catch {}
+          theme = localStorage.getItem("theme");
+        } catch (e) {}
+        if (!theme) {
+          theme = matchMedia("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark";
+        }
+        d.dataset.theme = theme;
+      })();
+    </script>
 
-        const path = window.location.pathname;
-        if (path.startsWith("/es")) return;
-
-        const langs =
+    <!-- Language: honour a saved choice, otherwise follow the browser -->
+    <script is:inline>
+      (function () {
+        var forced = new URLSearchParams(location.search).get("lang");
+        if (forced === "es" || forced === "en") {
+          try {
+            localStorage.setItem("locale", forced);
+          } catch (e) {}
+          return location.replace(
+            (forced === "es" ? "/es/" : "/") + (location.hash || ""),
+          );
+        }
+        try {
+          if (localStorage.getItem("locale")) return;
+        } catch (e) {}
+        if (location.pathname.startsWith("/es")) return;
+        var langs =
           navigator.languages && navigator.languages.length
             ? navigator.languages
             : [navigator.language];
-
-        const wantsEs = langs.some((l) =>
-          (l || "").toLowerCase().startsWith("es"),
-        );
-
-        if (wantsEs) {
-          try {
-            localStorage.setItem("locale", "es");
-          } catch {}
-          window.location.replace("/es/" + (window.location.hash || ""));
-        } else {
-          try {
-            localStorage.setItem("locale", "en");
-          } catch {}
-        }
+        var wantsEs = langs.some(function (l) {
+          return (l || "").toLowerCase().startsWith("es");
+        });
+        try {
+          localStorage.setItem("locale", wantsEs ? "es" : "en");
+        } catch (e) {}
+        if (wantsEs) location.replace("/es/" + (location.hash || ""));
       })();
     </script>
   </head>
 
   <body>
-    <div
-      class="fixed inset-0 top-0 z-[-2] bg-neutral-950 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.3),rgba(255,255,255,0))]"
-    >
-    </div>
+    <a class="skip" href="#main">{lang === "es" ? "Saltar al contenido" : "Skip to content"}</a>
     <Header />
-    <slot />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      // Reveal on enter: [data-reveal] and [data-lines]
+      const targets = document.querySelectorAll<HTMLElement>(
+        "[data-reveal], [data-lines]",
+      );
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add("is-in");
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: "0px 0px -12% 0px", threshold: 0.01 },
+        );
+        targets.forEach((el) => io.observe(el));
+      } else {
+        targets.forEach((el) => el.classList.add("is-in"));
+      }
+
+      // Scroll-linked pieces: [data-parallax] drifts, [data-open] opens its clip
+      const parallax = [...document.querySelectorAll<HTMLElement>("[data-parallax]")];
+      const openers = [...document.querySelectorAll<HTMLElement>("[data-open]")];
+      let ticking = false;
+
+      function frame() {
+        ticking = false;
+        const vh = window.innerHeight;
+        for (const el of parallax) {
+          const r = el.parentElement!.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > vh) continue;
+          const speed = parseFloat(el.dataset.parallax || "0.15");
+          const shift = (r.top + r.height / 2 - vh / 2) * -speed;
+          el.style.setProperty("--py", `${shift.toFixed(1)}px`);
+        }
+        for (const el of openers) {
+          const r = el.getBoundingClientRect();
+          // 0 when the block's top reaches the bottom of the screen, 1 when its centre reaches the middle
+          const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.5 + r.height * 0.5)));
+          el.style.setProperty("--open", p.toFixed(3));
+        }
+      }
+      function onScroll() {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(frame);
+        }
+      }
+      if (!reduce.matches) {
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        frame();
+      } else {
+        openers.forEach((el) => el.style.setProperty("--open", "1"));
+      }
+
+      // Local time in Galicia
+      const clocks = document.querySelectorAll<HTMLElement>("[data-clock]");
+      if (clocks.length) {
+        const fmt = new Intl.DateTimeFormat(document.documentElement.lang, {
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "Europe/Madrid",
+        });
+        const tick = () => clocks.forEach((c) => (c.textContent = fmt.format(new Date())));
+        tick();
+        setInterval(tick, 15000);
+      }
+    </script>
+
+    <style>
+      .skip {
+        position: absolute;
+        left: var(--m);
+        top: -4rem;
+        z-index: 100;
+        padding: 0.75rem 1rem;
+        background: var(--field);
+        color: var(--on-field);
+        border-radius: 999px;
+        text-decoration: none;
+      }
+      .skip:focus {
+        top: 0.75rem;
+      }
+    </style>
   </body>
 </html>
-
-<style>
-  :root {
-    color-scheme: light dark;
-  }
-
-  html,
-  body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-    font-family: var(--font-onest);
-    scroll-behavior: smooth;
-  }
-
-  body {
-    display: flex;
-    flex-direction: column;
-    /* justify-content: center; */
-    background-color: #151515;
-    min-height: 100vh;
-
-    ::selection {
-      background-color: rgba(222, 55, 105, 0.9);
-    }
-  }
-</style>
